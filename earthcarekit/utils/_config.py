@@ -224,8 +224,8 @@ def read_config(config_filepath: str | None = None) -> ECKConfig:
 
     if os.path.exists(config_filepath):
         text = Path(config_filepath).read_text(encoding="utf-8")
-        for field in ["data_directory", "image_directory"]:
-            match = re.match(rf"^\[local\].*{field}\s*=\s*(\".*?\")", text, re.S)
+        for _dir in ["data_directory", "image_directory"]:
+            match = re.match(rf"^\[local\].*{_dir}\s*=\s*(\".*?\")", text, re.S)
             if match:
                 for g in match.groups():
                     text = re.sub(r"\\+", "/", text).replace(g, "'" + g.strip('"') + "'")
