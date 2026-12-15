@@ -125,6 +125,7 @@ class HistFigure(BaseFigure):
         legend_label: str | None = None,
         bar_kwargs: dict[str, Any] | None = None,
         line_kwargs: dict[str, Any] | None = None,
+        decimals: int = 2,
     ) -> Self:
         if mode not in ["step", "line"]:
             raise ValueError(f'Invalid mode "{mode}"; expected "step" or "line".')
@@ -208,7 +209,7 @@ class HistFigure(BaseFigure):
                 color=_color,
                 show_vlines=show_vlines,
             )
-            texts.append(f"mean: {mean:.2f}\n")
+            texts.append(f"mean: {mean:.{decimals}f}")
 
         _percentiles: np.ndarray
         if percentiles is None:
@@ -230,7 +231,7 @@ class HistFigure(BaseFigure):
                         color=_color,
                         show_vlines=show_vlines,
                     )
-                    texts.append(f"P$_{{50}}$ = {median:.2f}")
+                    texts.append(f"P$_{{50}}$ = {median:.{decimals}f}")
                 else:
                     p_val = self._add_percentile(
                         counts=values,
@@ -242,8 +243,8 @@ class HistFigure(BaseFigure):
                         show_vlines=show_vlines,
                     )
                     percentile_values.append(p_val)
-                    p_text = f"{p:.2f}".rstrip("0").rstrip(".")
-                    texts.append(f"P$_{{{p_text}}}$ = {p_val:.2f}")
+                    p_text = f"{p:.{decimals}f}".rstrip("0").rstrip(".")
+                    texts.append(f"P$_{{{p_text}}}$ = {p_val:.{decimals}f}")
 
         if show_texts and len(texts) > 0:
             text_obj = self._ax.text(
