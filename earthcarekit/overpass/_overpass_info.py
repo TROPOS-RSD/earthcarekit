@@ -286,7 +286,7 @@ def _get_overpass_info(
     closest_time = time[closest_filtered_index]
     closest_index = np.argmin(np.abs(original_time - closest_time))
     closest_lat = lat[closest_filtered_index]
-    closest_lon = lat[closest_filtered_index]
+    closest_lon = lon[closest_filtered_index]
     along_track_distance = get_cumulative_distances(lat, lon, units="km")[-1]
 
     assert start_time <= closest_time
