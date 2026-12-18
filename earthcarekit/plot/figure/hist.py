@@ -9,9 +9,11 @@ from numpy.typing import ArrayLike
 
 from ...color import Color, ColorLike
 from ...stats import get_hist_mean, get_hist_median, get_hist_percentile
+from ...typing import LineStyle
 from ...utils.numpy import bins_to_centers, centers_to_bins
 from ..text import add_shade_to_text, format_var_label
 from ._figure import BaseFigure
+from ._plot_binned import plot_binned
 
 
 class HistFigure(BaseFigure):
@@ -120,11 +122,13 @@ class HistFigure(BaseFigure):
         color: ColorLike | None = None,
         alpha: float | None = 0.25,
         linewidth: float | None = None,
+        linestyle: LineStyle = "solid",
         text_xpos: float = 0.02,
         text_ypos: float = 0.98,
         legend_label: str | None = None,
         bar_kwargs: dict[str, Any] | None = None,
         line_kwargs: dict[str, Any] | None = None,
+        text_kwargs: dict[str, Any] | None = None,
         decimals: int = 2,
     ) -> Self:
         if mode not in ["step", "line"]:
@@ -132,6 +136,8 @@ class HistFigure(BaseFigure):
 
         # Histogram
         values = np.asarray(values)
+        values[np.isclose(values, 0)] = np.nan
+
         if edges is None:
             if centers is None:
                 raise ValueError(
@@ -142,63 +148,25 @@ class HistFigure(BaseFigure):
             centers = bins_to_centers(edges)
         edges = np.asarray(edges)
         centers = np.asarray(centers)
-        bin_widths = np.diff(edges)
 
-        if not show_bar:
-            alpha = 0.0
-        elif alpha is None:
-            alpha = 1.0
-
-        _bar_kwargs: dict[str, Any] = dict(
-            linewidth=0,
-            color=color,
+        line_kwargs = dict(line_kwargs or {})
+        bar_kwargs = dict(bar_kwargs or {})
+        line_kwargs.setdefault("alpha", linealpha)
+        bar_kwargs.setdefault("alpha", alpha)
+        _line, _ = plot_binned(
+            ax=self._ax,
+            values=values,
+            edges=edges,
+            step=mode == "step",
+            fill=show_bar,
+            color=Color.from_optional(color),
+            linewidth=linewidth if show_line else 0,
+            linestyle=linestyle if show_line else "none",
+            plot_kwargs=line_kwargs,
+            fill_kwargs=bar_kwargs,
         )
-        if bar_kwargs is not None:
-            _bar_kwargs.update(bar_kwargs)
-        bars = self._ax.bar(
-            x=centers,
-            height=values,
-            width=bin_widths,
-            alpha=None,
-            **_bar_kwargs,
-        )
-        _color = Color(color if color is not None else bars.patches[0].get_facecolor())  # type: ignore
-        for bar in bars:
-            bar.set_facecolor(_color.set_alpha(alpha))
 
-        if show_line:
-            _line_kwargs: dict[str, Any] = dict(
-                color=_color,
-                linewidth=linewidth,
-                alpha=linealpha,
-            )
-            if line_kwargs is not None:
-                _line_kwargs.update(line_kwargs)
-            if mode == "step":
-                _step_kwargs = _line_kwargs.copy()
-                _step_kwargs.update({"marker": "none"})
-                self._ax.step(
-                    x=edges,
-                    y=np.append(values, values[-1]),
-                    where="post",
-                    **_step_kwargs,
-                )
-                if "marker" in _line_kwargs:
-                    _marker_kwargs = _line_kwargs.copy()
-                    _marker_kwargs.update({"linestyle": "none"})
-                    self._ax.plot(
-                        centers,
-                        values,
-                        **_marker_kwargs,
-                    )
-            else:
-                self._ax.plot(
-                    centers,
-                    values,
-                    **_line_kwargs,
-                )
-        else:
-            linealpha = 0.0
+        _color = Color(_line.get_color())  # type: ignore
 
         texts: list[str] = []
         if show_mean:
@@ -247,15 +215,12 @@ class HistFigure(BaseFigure):
                     texts.append(f"P$_{{{p_text}}}$ = {p_val:.{decimals}f}")
 
         if show_texts and len(texts) > 0:
-            text_obj = self._ax.text(
-                text_xpos,
-                text_ypos,
-                "\n".join(texts),
-                transform=self._ax.transAxes,
-                ha="left",
-                va="top",
-                color=_color,
-            )
+            text_kwargs = dict(text_kwargs or {})
+            text_kwargs.setdefault("ha", "left")
+            text_kwargs.setdefault("va", "top")
+            text_kwargs.setdefault("transform", self._ax.transAxes)
+            text_kwargs.setdefault("color", _color)
+            text_obj = self._ax.text(text_xpos, text_ypos, "\n".join(texts), **text_kwargs)
             add_shade_to_text(text_obj, color="white")
 
         self._legend_handles.append(
