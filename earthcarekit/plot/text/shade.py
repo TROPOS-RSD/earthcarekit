@@ -1,4 +1,5 @@
 import matplotlib.patheffects as pe
+from matplotlib.axes import Axes
 from matplotlib.text import Text
 
 from ...color import Color, ColorLike
@@ -23,10 +24,31 @@ def add_shade_to_text(
     """
 
     if color is None:
-        c = Color.from_optional(t.get_color())  # type: ignore
-        color = c.get_best_bw_contrast_color()  # type: ignore
+        color = Color(t.get_color()).get_best_bw_contrast_color()
     else:
         color = Color.from_optional(color)
 
-    t.set_path_effects([pe.withStroke(linewidth=linewidth, foreground=color, alpha=alpha)])
+    ax = t.axes
+    if isinstance(ax, Axes):
+        # Create new copy of existing text to prevent original text to be
+        # baked onto axes to preserve embedded text in exports (e.g., PDFs).
+        t2 = ax.text(
+            t.get_position()[0],
+            t.get_position()[1],
+            t.get_text(),
+            color=color,
+            alpha=0,
+            transform=t.get_transform(),
+            ha=t.get_horizontalalignment(),
+            va=t.get_verticalalignment(),
+            fontproperties=t.get_fontproperties(),
+            fontsize=t.get_fontsize(),
+            rotation=t.get_rotation(),
+            clip_on=t.get_clip_on(),
+            zorder=t.get_zorder() - 0.05,
+        )
+        t2.set_path_effects([pe.withStroke(linewidth=linewidth, foreground=color, alpha=alpha)])
+    else:
+        t.set_path_effects([pe.withStroke(linewidth=linewidth, foreground=color, alpha=alpha)])
+
     return t
