@@ -15,6 +15,7 @@ This module depends on other internal modules:
 from ..typing import ColorLike
 from ._color import Color
 from ._conversion import alpha_to_hex
+from ._register import register_ec_colors
 from ._registry import EC_COLORS
 
 __all__ = [
@@ -23,3 +24,5 @@ __all__ = [
     "ColorLike",
     "EC_COLORS",
 ]
+
+register_ec_colors()

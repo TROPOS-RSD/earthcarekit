@@ -31,11 +31,11 @@ EC_COLORS: Final[dict[str, str]] = {
     "ec:petrol": "#089099",
     "ec:black": "#000000",
     "ec:white": "#FFFFFF",
-    "ec:tropopause": "#ff13f0",
+    "ec:tropopause": "#FF13F0",
     "ec:earthcare": "#FF1F5B",
     "ec:polly": "#009ADE",
     "ec:cloudnet": "#AF58BA",
-    "ec:elevation": "#856b59",
+    "ec:elevation": "#856B59",
     "ec:land": "#856B59",
     "ec:water": "#74BBD1",
 }
