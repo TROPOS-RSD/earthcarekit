@@ -3,17 +3,17 @@ from pathlib import Path
 from typing import Any, Final, Iterable, Literal, Protocol, Sequence, Tuple, TypeAlias
 
 import numpy as np
-import numpy.typing as npt
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.typing import ColorType
 from numpy.typing import ArrayLike, NDArray
 
 _TypeTuple: TypeAlias = tuple[type[Any], ...]
 
 Number: TypeAlias = float | int | np.number
-NumberPairLike: TypeAlias = Sequence[Number] | npt.NDArray[np.number]
-NumberPairNoneLike: TypeAlias = Sequence[Number | None] | npt.NDArray[np.number]
+NumberPairLike: TypeAlias = Sequence[Number] | NDArray[np.number]
+NumberPairNoneLike: TypeAlias = Sequence[Number | None] | NDArray[np.number]
 
 ValueRangeLike: TypeAlias = NumberPairLike | NumberPairNoneLike
 DistanceRangeLike: TypeAlias = NumberPairLike
@@ -31,7 +31,7 @@ TimedeltasLike: TypeAlias = pd.TimedeltaIndex | Iterable[TimedeltaLike] | ArrayL
 TimeRangeLike: TypeAlias = Sequence[TimestampLike] | NDArray[np.datetime64]
 TimeRangeNoneLike: TypeAlias = Sequence[TimestampLike | None] | NDArray[np.datetime64]
 
-ColorLike: TypeAlias = str | Sequence[int | float]
+ColorLike: TypeAlias = ColorType | Sequence[int | float] | NDArray
 PathLike: TypeAlias = str | Path
 
 _Offset: TypeAlias = float | int
