@@ -22,7 +22,7 @@ def get_hist_percentile(
         The scalar estimated `q`-th percentile.
     """
     edges = np.asarray(edges)
-    values = np.asarray(values)
+    values = np.nan_to_num(values, nan=0)
 
     cum_counts = np.cumsum(values)
     total = cum_counts[-1]
